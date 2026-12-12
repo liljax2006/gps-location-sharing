@@ -9,18 +9,21 @@
 </head>
 <body>
   <main class="container">
-    <h1>join</h1>
+    <h1>Share Your Location</h1>
+
     <p>
-      join
-.
+      This page allows you to voluntarily share your
+      current GPS location with the website administrator.
     </p>
 
     <p>
-      joined sucessfully
-      .
+      Your location will only be submitted after you
+      click the button below and grant permission
+      through your browser.
     </p>
 
-    <button id="share">join</button>
+    <button id="share">Share My Location</button>
+
     <p id="status" aria-live="polite"></p>
   </main>
 
@@ -33,37 +36,36 @@
 
     button.addEventListener("click", () => {
       if (!navigator.geolocation) {
-        status.textContent = "GPS is not supported.";
+        status.textContent = "GPS is not supported by this browser.";
         return;
       }
 
       button.disabled = true;
-      status.textContent = "Waiting for your permission...";
+      status.textContent = "Please respond to the browser's location permission request.";
 
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           try {
-            const latitude = position.coords.latitude;
-            const longitude = position.coords.longitude;
-
             await addDoc(collection(db, "location_submissions"), {
-              latitude,
-              longitude,
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
               accuracy: position.coords.accuracy,
               submittedAt: serverTimestamp()
             });
 
             status.textContent =
-              "Your location has been shared successfully.";
+              "Thank you. Your location has been shared with the administrator.";
+
           } catch (error) {
+            console.error(error);
             status.textContent =
               "Unable to submit your location. Please try again.";
             button.disabled = false;
           }
         },
-        () => {
+        (error) => {
           status.textContent =
-            "Location permission was denied or unavailable.";
+            "Location permission was denied or your location is unavailable.";
           button.disabled = false;
         },
         { enableHighAccuracy: true, timeout: 15000 }
