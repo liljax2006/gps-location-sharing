@@ -19,12 +19,14 @@ import {
 
 // Your existing Firebase configuration
 const firebaseConfig = {
-  apiKey: "YOUR_EXISTING_API_KEY",
-  authDomain: "YOUR_EXISTING_AUTH_DOMAIN",
-  projectId: "YOUR_EXISTING_PROJECT_ID",
-  storageBucket: "YOUR_EXISTING_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_EXISTING_MESSAGING_SENDER_ID",
-  appId: "YOUR_EXISTING_APP_ID"
+  apiKey: "AIzaSyCPtjcFjGh0yzMl8FQ1gQwnq2LraDAq4XQ",
+  authDomain: "gps-location-sharing-bf623.firebaseapp.com",
+  databaseURL: "https://gps-location-sharing-bf623-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "gps-location-sharing-bf623",
+  storageBucket: "gps-location-sharing-bf623.firebasestorage.app",
+  messagingSenderId: "181382448131",
+  appId: "1:181382448131:web:cce804f84da8b623373a36",
+  measurementId: "G-B276NM2Y5K"
 };
 
 const app = initializeApp(firebaseConfig);
