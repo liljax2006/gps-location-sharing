@@ -19,7 +19,12 @@ import {
 
 // Keep your existing Firebase configuration here
 const firebaseConfig = {
-  // Copy all your existing configuration values here
+  apiKey: "AIzaSyCPtjcFjGh0yzMl8FQ1gQwnq2LraDAq4XQ",
+  authDomain: "gps-location-sharing-bf623.firebaseapp.com",
+  projectId: "gps-location-sharing-bf623",
+  storageBucket: "gps-location-sharing-bf623.firebasestorage.app",
+  messagingSenderId: "181382448131",
+  appId: "1:181382448131:web:cce804f84da8b623373a36"
 };
 
 const app = initializeApp(firebaseConfig);
