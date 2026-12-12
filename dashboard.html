@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GPS Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>GPS Admin Dashboard</h1>
+
+    <section id="login">
+      <h2>Administrator Login</h2>
+      <input id="email" type="email"
+        placeholder="Administrator email">
+      <input id="password" type="password"
+        placeholder="Password">
+      <button id="loginButton">Sign In</button>
+      <p id="message" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <h2>Shared Location Submissions</h2>
+      <p id="status">Sign in to view submissions.</p>
+      <button id="logoutButton">Log Out</button>
+      <div id="locations"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth, db, signInWithEmailAndPassword,
+      signOut, collection, getDocs, query,
+      orderBy }
+      from "./firebase.js";
+
+    const login = document.getElementById("login");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+    const locations = document.getElementById("locations");
+
+    document.getElementById("loginButton").onclick = async () => {
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value,
+          document.getElementById("password").value
+        );
+
+        login.hidden = true;
+        dashboard.hidden = false;
+        await loadLocations();
+      } catch {
+        message.textContent = "Login failed. Check your details.";
+      }
+    };
+
+    async function loadLocations() {
+      locations.replaceChildren();
+
+      const results = await getDocs(
+        query(
+          collection(db, "location_submissions"),
+          orderBy("submittedAt", "desc")
+        )
+      );
+
+      document.getElementById("status").textContent =
+        results.size + " shared location(s)";
+
+      results.forEach((record) => {
+        const data = record.data();
+        const item = document.createElement("div");
+        const heading = document.createElement("h3");
+        const details = document.createElement("p");
+        const map = document.createElement("a");
+
+        heading.textContent = "Shared location";
+        details.textContent =
+          "Latitude: " + data.latitude +
+          " | Longitude: " + data.longitude;
+
+        map.textContent = "Open in Google Maps";
+        map.href = "https://www.google.com/maps?q=" +
+          encodeURIComponent(data.latitude + "," + data.longitude);
+        map.target = "_blank";
+        map.rel = "noopener noreferrer";
+
+        item.append(heading, details, map);
+        locations.append(item);
+      });
+    }
+
+    document.getElementById("logoutButton").onclick =
+      async () => {
+        await signOut(auth);
+        dashboard.hidden = true;
+        login.hidden = false;
+        locations.replaceChildren();
+      };
+  </script>
+</body>
+</html>

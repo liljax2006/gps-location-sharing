@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GPS Location Sharing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>join</h1>
+    <p>
+      join
+.
+    </p>
+
+    <p>
+      joined sucessfully
+      .
+    </p>
+
+    <button id="share">join</button>
+    <p id="status" aria-live="polite"></p>
+  </main>
+
+  <script type="module">
+    import { db, collection, addDoc, serverTimestamp }
+      from "./firebase.js";
+
+    const button = document.getElementById("share");
+    const status = document.getElementById("status");
+
+    button.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        status.textContent = "GPS is not supported.";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Waiting for your permission...";
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+
+            await addDoc(collection(db, "location_submissions"), {
+              latitude,
+              longitude,
+              accuracy: position.coords.accuracy,
+              submittedAt: serverTimestamp()
+            });
+
+            status.textContent =
+              "Your location has been shared successfully.";
+          } catch (error) {
+            status.textContent =
+              "Unable to submit your location. Please try again.";
+            button.disabled = false;
+          }
+        },
+        () => {
+          status.textContent =
+            "Location permission was denied or unavailable.";
+          button.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 15000 }
+      );
+    });
+  </script>
+</body>
+</html>
